@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { loading } from './styles/styling';
 import { COLORS } from '@/constants/colors';
 
+
 type LoadingStateProps = {
   message?: string;
 };

@@ -8,9 +8,17 @@ import {
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AppHeader from '@/components/common/AppHeader';
+
+import {
+  AppHeader,
+  SectionHeader,
+  EmptyState,
+} from '@/components/common';
+
 import { styles } from '@/features/home/styles/home.styles';
+
 const sports = ['Football', 'Rugby', 'Basketball', 'Volleyball'];
+const sportIcons = ['⚽', '🏉', '🏀', '🏐'];
 
 export default function HomeScreen() {
   return (
@@ -23,18 +31,18 @@ export default function HomeScreen() {
         {/* Welcome */}
         <View style={styles.welcome}>
           <Text style={styles.greeting}>WELCOME BACK</Text>
+
           <Text style={styles.heading}>
             Feel the game.{' '}
-            <Text style={styles.headingAccent}>Live the moment.</Text>
+            <Text style={styles.headingAccent}>
+              Live the moment.
+            </Text>
           </Text>
         </View>
 
-        {/* Featured match */}
+        {/* Featured Match */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>FEATURED MATCH</Text>
-            <Text style={styles.liveLabel}>UPCOMING</Text>
-          </View>
+          <SectionHeader title="FEATURED MATCH" />
 
           <View style={styles.matchCard}>
             <Text style={styles.matchCompetition}>
@@ -67,23 +75,27 @@ export default function HomeScreen() {
               <Text style={styles.arrow}>→</Text>
             </View>
           </View>
+
           <Text style={styles.demoNote}>
             Sample match — official fixtures coming soon.
           </Text>
         </View>
 
-        {/* Sports categories */}
+        {/* Sports Categories */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>EXPLORE SPORTS</Text>
-            <Text style={styles.viewAll}>VIEW ALL</Text>
-          </View>
+          <SectionHeader
+            title="EXPLORE SPORTS"
+            actionLabel="VIEW ALL"
+          />
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+          >
             {sports.map((sport, index) => (
               <Pressable key={sport} style={styles.sportCard}>
                 <Text style={styles.sportIcon}>
-                  {['⚽', '🏉', '🏀', '🏐'][index]}
+                  {sportIcons[index]}
                 </Text>
                 <Text style={styles.sportName}>{sport}</Text>
               </Pressable>
@@ -91,40 +103,38 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {/* Highlights */}
+        {/* Latest Highlights */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>LATEST HIGHLIGHTS</Text>
-            <Text style={styles.viewAll}>VIEW ALL</Text>
-          </View>
+          <SectionHeader
+            title="LATEST HIGHLIGHTS"
+            actionLabel="VIEW ALL"
+          />
 
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyIcon}>▶</Text>
-            <Text style={styles.emptyTitle}>The action starts here</Text>
-            <Text style={styles.emptyText}>
-              Match highlights and unforgettable moments will appear here.
-            </Text>
-          </View>
+          <EmptyState
+            icon="▶"
+            title="The action starts here"
+            message="Match highlights and unforgettable moments will appear here."
+          />
         </View>
 
-        {/* News */}
+        {/* Latest News */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>LATEST NEWS</Text>
-            <Text style={styles.viewAll}>VIEW ALL</Text>
-          </View>
+          <SectionHeader
+            title="LATEST NEWS"
+            actionLabel="VIEW ALL"
+          />
 
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyIcon}>📰</Text>
-            <Text style={styles.emptyTitle}>Stay in the game</Text>
-            <Text style={styles.emptyText}>
-              Sports news, updates and stories from across Lesotho.
-            </Text>
-          </View>
+          <EmptyState
+            icon="📰"
+            title="Stay in the game"
+            message="Sports news, updates and stories from across Lesotho."
+          />
         </View>
 
+        {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.footerLogo}>MZ SPORTS</Text>
+
           <Text style={styles.footerText}>
             Shebella Papali Eohle · Watch Every Game
           </Text>
@@ -133,4 +143,3 @@ export default function HomeScreen() {
     </SafeAreaView>
   );
 }
-
