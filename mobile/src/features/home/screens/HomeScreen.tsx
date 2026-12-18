@@ -8,8 +8,7 @@ import {
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { COLORS } from '@/constants/colors';
+import AppHeader from '@/components/common/AppHeader';
 import { styles } from '@/features/home/styles/home.styles';
 const sports = ['Football', 'Rugby', 'Basketball', 'Volleyball'];
 
@@ -19,19 +18,7 @@ export default function HomeScreen() {
       <StatusBar barStyle="light-content" />
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.logo}>
-              MZ <Text style={styles.logoAccent}>SPORTS</Text>
-            </Text>
-            <Text style={styles.tagline}>SHEBELLA PAPALI EOHLE</Text>
-          </View>
-
-          <Pressable style={styles.profileButton}>
-            <Text style={styles.profileIcon}>👤</Text>
-          </Pressable>
-        </View>
+        <AppHeader />
 
         {/* Welcome */}
         <View style={styles.welcome}>
