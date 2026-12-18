@@ -1,0 +1,66 @@
+from rest_framework import serializers
+
+from .models import Video
+
+
+class VideoSerializer(serializers.ModelSerializer):
+    match_details = serializers.StringRelatedField(
+        source='match',
+        read_only=True,
+    )
+
+    uploaded_by_name = serializers.CharField(
+        source='uploaded_by.username',
+        read_only=True,
+    )
+
+    video_url = serializers.SerializerMethodField()
+
+    thumbnail_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Video
+        fields = [
+            'id',
+            'match',
+            'match_details',
+            'uploaded_by',
+            'uploaded_by_name',
+            'title',
+            'description',
+            'video_type',
+            'video_url',
+            'thumbnail_url',
+            'external_video_url',
+            'duration',
+            'status',
+            'published_at',
+            'created_at',
+            'updated_at',
+        ]
+
+        read_only_fields = [
+            'id',
+            'uploaded_by',
+            'published_at',
+            'created_at',
+            'updated_at',
+        ]
+
+    def get_video_url(self, obj):
+        request = self.context.get('request')
+
+        if obj.video_file:
+            url = obj.video_file.url
+            return request.build_absolute_uri(url) if request else url
+
+        return obj.external_video_url or None
+
+    def get_thumbnail_url(self, obj):
+        if not obj.thumbnail:
+            return None
+
+        request = self.context.get('request')
+        url = obj.thumbnail.url
+
+        return request.build_absolute_uri(url) if request else url
