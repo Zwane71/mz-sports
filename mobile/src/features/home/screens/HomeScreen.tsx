@@ -8,6 +8,7 @@ import {
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/hooks/useAuth';
 
 import {
   AppHeader,
@@ -21,6 +22,12 @@ const sports = ['Football', 'Rugby', 'Basketball', 'Volleyball'];
 const sportIcons = ['⚽', '🏉', '🏀', '🏐'];
 
 export default function HomeScreen() {
+
+  const { user } = useAuth();
+
+const displayName =
+  user?.first_name || user?.username || 'Fan';
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -30,7 +37,9 @@ export default function HomeScreen() {
 
         {/* Welcome */}
         <View style={styles.welcome}>
-          <Text style={styles.greeting}>WELCOME BACK</Text>
+          <Text style={styles.greeting}>
+            WELCOME BACK, {displayName.toUpperCase()}
+          </Text>
 
           <Text style={styles.heading}>
             Feel the game.{' '}

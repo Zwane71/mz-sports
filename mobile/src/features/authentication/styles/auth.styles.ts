@@ -106,4 +106,41 @@ export const styles = StyleSheet.create({
     letterSpacing: 2,
     marginTop: 48,
   },
+
+passwordContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: COLORS.surface,
+  borderWidth: 1,
+  borderColor: COLORS.border,
+  borderRadius: 10,
+  paddingHorizontal: 14,
+},
+
+passwordInput: {
+  flex: 1,
+  color: COLORS.white,
+  paddingVertical: 14,
+  fontSize: 14,
+},
+
+passwordToggle: {
+  color: COLORS.primary,
+  fontSize: 12,
+  fontWeight: '800',
+  paddingLeft: 12,
+},
+
+forgotPassword: {
+  alignSelf: 'flex-end',
+  marginTop: 12,
+  marginBottom: 20,
+},
+
+forgotPasswordText: {
+  color: COLORS.primary,
+  fontSize: 13,
+  fontWeight: '600',
+},
+
 });

@@ -34,6 +34,11 @@ ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     'testserver',
+    '.app.github.dev',
+]
+CSRF_TRUSTED_ORIGINS = [
+    'https://localhost:8000',
+    'https://*.app.github.dev',
 ]
 
 # Application definition
@@ -153,6 +158,7 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+DEFAULT_FROM_EMAIL = 'Mz Sports <noreply@mzsports.com>'
 
 AUTH_USER_MODEL = 'accounts.User'
 

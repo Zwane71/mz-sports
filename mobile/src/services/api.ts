@@ -34,18 +34,20 @@ export async function apiRequest<T>(
     throw new Error('API URL has not been configured.');
   }
 
-  const accessToken = await getAccessToken();
+  const isAuthEndpoint =
+    endpoint.startsWith('/auth/login/') ||
+    endpoint.startsWith('/auth/register/') ||
+    endpoint.startsWith('/auth/token/refresh/');
+
+  const accessToken = isAuthEndpoint
+    ? null
+    : await getAccessToken();
 
   let response = await sendRequest(
     endpoint,
     options,
     accessToken,
   );
-
-  const isAuthEndpoint =
-    endpoint.startsWith('/auth/login/') ||
-    endpoint.startsWith('/auth/register/') ||
-    endpoint.startsWith('/auth/token/refresh/');
 
   if (response.status === 401 && !isAuthEndpoint) {
     const refreshToken = await getRefreshToken();

@@ -54,3 +54,26 @@ export async function logout(): Promise<void> {
 export async function getCurrentUser(): Promise<User> {
   return apiRequest<User>('/auth/me/');
 }
+
+export async function resetPassword(
+  uid: string,
+  token: string,
+  password: string,
+): Promise<{ detail: string }> {
+  return apiRequest('/auth/password-reset/confirm/', {
+    method: 'POST',
+    body: JSON.stringify({
+      uid,
+      token,
+      password,
+    }),
+  });
+}
+export async function requestPasswordReset(
+  email: string,
+): Promise<{ detail: string }> {
+  return apiRequest('/auth/password-reset/', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}

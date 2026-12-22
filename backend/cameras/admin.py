@@ -74,3 +74,24 @@ class FootageUploadAdmin(admin.ModelAdmin):
         'uploaded_at',
         'updated_at',
     )
+    def save_model(self, request, obj, form, change):
+        from django.utils import timezone
+
+        if change:
+            previous = FootageUpload.objects.get(pk=obj.pk)
+
+            if previous.review_status != obj.review_status:
+
+                if obj.review_status in ['APPROVED', 'REJECTED']:
+                    obj.reviewed_by = request.user
+                    obj.reviewed_at = timezone.now()
+
+                else:
+                    obj.reviewed_by = None
+                    obj.reviewed_at = None
+
+        elif obj.review_status in ['APPROVED', 'REJECTED']:
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+
+        super().save_model(request, obj, form, change)
