@@ -1,8 +1,11 @@
-
 export type VideoType =
   | 'HIGHLIGHT'
   | 'FULL_MATCH'
   | 'REPLAY';
+
+export type VideoStatus =
+  | 'DRAFT'
+  | 'PUBLISHED';
 
 export interface Video {
   id: number;
@@ -10,9 +13,10 @@ export interface Video {
   title: string;
   description?: string;
   video_type: VideoType;
-  video_url: string;
-  thumbnail_url?: string;
-  duration?: number;
+  status: VideoStatus;
+  video_url: string | null;
+  external_video_url?: string;
+  thumbnail_url?: string | null;
+  duration?: number | null;
   published_at?: string;
-  is_published: boolean;
 }

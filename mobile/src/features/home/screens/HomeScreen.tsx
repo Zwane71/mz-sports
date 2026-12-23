@@ -9,14 +9,24 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/hooks/useAuth';
+import { useQuery } from '@tanstack/react-query';
+import { getMatches } from '@/services/matches.service';
+import { getVideos } from '@/services/videos.service';
+
+import HighlightCard from '@/components/common/HighlightCard';
+import NewsCard from '@/components/common/NewsCard';
+import { router } from 'expo-router';
+
 
 import {
   AppHeader,
   SectionHeader,
   EmptyState,
+  LoadingState
 } from '@/components/common';
 
 import { styles } from '@/features/home/styles/home.styles';
+import { getNews } from '@/services/news.service';
 
 const sports = ['Football', 'Rugby', 'Basketball', 'Volleyball'];
 const sportIcons = ['⚽', '🏉', '🏀', '🏐'];
@@ -27,6 +37,51 @@ export default function HomeScreen() {
 
 const displayName =
   user?.first_name || user?.username || 'Fan';
+
+const {
+  data: matches = [],
+  isLoading: matchesLoading,
+  isError: matchesError,
+} = useQuery({
+  queryKey: ['matches'],
+  queryFn: getMatches,
+});
+
+const featuredMatch = matches.find(
+  (match) => match.is_featured,
+);
+
+const {
+  data: videos = [],
+  isLoading: videosLoading,
+  isError: videosError,
+} = useQuery({
+  queryKey: ['videos'],
+  queryFn: getVideos,
+});
+
+const latestHighlights = videos
+  .filter(
+    (video) =>
+      video.status === 'PUBLISHED' &&
+      video.video_type === 'HIGHLIGHT',
+  )
+  .slice(0, 5);
+
+
+const {
+  data: news = [],
+  isLoading: newsLoading,
+  isError: newsError,
+} = useQuery({
+  queryKey: ['news'],
+  queryFn: getNews,
+});
+
+const latestNews = news
+  .filter((article) => article.status === 'PUBLISHED')
+  .slice(0, 5);
+ 
 
   return (
     <SafeAreaView style={styles.container}>
@@ -53,41 +108,77 @@ const displayName =
         <View style={styles.section}>
           <SectionHeader title="FEATURED MATCH" />
 
-          <View style={styles.matchCard}>
-            <Text style={styles.matchCompetition}>
-              LESOTHO PREMIER LEAGUE
-            </Text>
+          {matchesLoading ? (
+            <LoadingState message="Loading featured match..." />
+          ) : matchesError ? (
+            <EmptyState
+              icon="!"
+              title="Unable to load match"
+              message="Please check your connection and try again."
+            />
+          ) : featuredMatch ? (
+            <View style={styles.matchCard}>
+              <Text style={styles.matchCompetition}>
+                {featuredMatch.competition_name.toUpperCase()}
+              </Text>
 
-            <View style={styles.teams}>
-              <View style={styles.team}>
-                <View style={styles.teamBadge}>
-                  <Text style={styles.teamInitial}>M</Text>
+              <View style={styles.teams}>
+                <View style={styles.team}>
+                  <View style={styles.teamBadge}>
+                    <Text style={styles.teamInitial}>
+                      {featuredMatch.home_team_name.charAt(0)}
+                    </Text>
+                  </View>
+
+                  <Text style={styles.teamName}>
+                    {featuredMatch.home_team_name.toUpperCase()}
+                  </Text>
                 </View>
-                <Text style={styles.teamName}>MATLAMA</Text>
+
+                <View style={styles.matchCentre}>
+                  <Text style={styles.vs}>
+                    {featuredMatch.status === 'LIVE' ||
+                    featuredMatch.status === 'COMPLETED'
+                      ? `${featuredMatch.home_score ?? 0} - ${featuredMatch.away_score ?? 0}`
+                      : 'VS'}
+                  </Text>
+
+                  <Text style={styles.matchTime}>
+                    {featuredMatch.status === 'LIVE'
+                      ? 'LIVE NOW'
+                      : featuredMatch.status === 'COMPLETED'
+                        ? 'FULL TIME'
+                        : new Date(featuredMatch.start_time).toLocaleString()}
+                  </Text>
+                </View>
+
+                <View style={styles.team}>
+                  <View style={styles.teamBadge}>
+                    <Text style={styles.teamInitial}>
+                      {featuredMatch.away_team_name.charAt(0)}
+                    </Text>
+                  </View>
+
+                  <Text style={styles.teamName}>
+                    {featuredMatch.away_team_name.toUpperCase()}
+                  </Text>
+                </View>
               </View>
 
-              <View style={styles.matchCentre}>
-                <Text style={styles.vs}>VS</Text>
-                <Text style={styles.matchTime}>COMING SOON</Text>
-              </View>
-
-              <View style={styles.team}>
-                <View style={styles.teamBadge}>
-                  <Text style={styles.teamInitial}>L</Text>
-                </View>
-                <Text style={styles.teamName}>LIOLI</Text>
+              <View style={styles.matchFooter}>
+                <Text style={styles.matchFooterText}>
+                  MATCH DETAILS
+                </Text>
+                <Text style={styles.arrow}>→</Text>
               </View>
             </View>
-
-            <View style={styles.matchFooter}>
-              <Text style={styles.matchFooterText}>MATCH DETAILS</Text>
-              <Text style={styles.arrow}>→</Text>
-            </View>
-          </View>
-
-          <Text style={styles.demoNote}>
-            Sample match — official fixtures coming soon.
-          </Text>
+          ) : (
+            <EmptyState
+              icon="🏟️"
+              title="No featured match"
+              message="Featured matches will appear here when they are available."
+            />
+          )}
         </View>
 
         {/* Sports Categories */}
@@ -112,33 +203,85 @@ const displayName =
           </ScrollView>
         </View>
 
-        {/* Latest Highlights */}
-        <View style={styles.section}>
-          <SectionHeader
-            title="LATEST HIGHLIGHTS"
-            actionLabel="VIEW ALL"
-          />
+       {/* Latest Highlights */}
+      <View style={styles.section}>
+        <SectionHeader
+          title="LATEST HIGHLIGHTS"
+          actionLabel="VIEW ALL"
+        />
 
+        {videosLoading ? (
+          <LoadingState message="Loading highlights..." />
+        ) : videosError ? (
+          <EmptyState
+            icon="!"
+            title="Unable to load highlights"
+            message="Please check your connection and try again."
+          />
+        ) : latestHighlights.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+          >
+            {latestHighlights.map((video) => (
+              <HighlightCard
+                key={video.id}
+                video={video}
+                onPress={() => router.push('/watch')}
+              />
+            ))}
+          </ScrollView>
+        ) : (
           <EmptyState
             icon="▶"
-            title="The action starts here"
-            message="Match highlights and unforgettable moments will appear here."
+            title="No highlights yet"
+            message="Published match highlights will appear here."
           />
-        </View>
-
+        )}
+      </View>
         {/* Latest News */}
-        <View style={styles.section}>
-          <SectionHeader
-            title="LATEST NEWS"
-            actionLabel="VIEW ALL"
-          />
+      <View style={styles.section}>
+        <SectionHeader
+          title="LATEST NEWS"
+          actionLabel="VIEW ALL"
+        />
 
+        {newsLoading ? (
+          <LoadingState message="Loading news..." />
+        ) : newsError ? (
+          <EmptyState
+            icon="!"
+            title="Unable to load news"
+            message="Please check your connection and try again."
+          />
+        ) : latestNews.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+                      >
+            {latestNews.map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                onPress={() => {
+                  router.push({
+                    pathname: '/news/[slug]',
+                    params: {
+                      slug: article.slug,
+                    },
+                  });
+                }}
+              />
+            ))}
+          </ScrollView>
+        ) : (
           <EmptyState
             icon="📰"
-            title="Stay in the game"
-            message="Sports news, updates and stories from across Lesotho."
+            title="No news available"
+            message="Published sports news and updates will appear here."
           />
-        </View>
+        )}
+      </View>
 
         {/* Footer */}
         <View style={styles.footer}>
